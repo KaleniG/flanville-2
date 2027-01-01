@@ -88,7 +88,7 @@ There is also `overlays.default`, which adds `pkgs.flanville-2`.
 
 ```sh
 sudo dpkg --add-architecture i386 && sudo apt update
-sudo apt install wine wine32:i386 7zip xdotool gcc libx11-dev xwayland libxrandr-dev iproute2
+sudo apt install wine wine32:i386 7zip xdotool gcc libx11-dev xwayland libxrandr-dev zenity iproute2
 ```
 
 Then, in the folder with this README:
@@ -102,7 +102,7 @@ Then, in the folder with this README:
 ## Fedora
 
 ```sh
-sudo dnf install wine 7zip xdotool gcc libX11-devel xorg-x11-server-Xwayland libXrandr-devel iproute
+sudo dnf install wine 7zip xdotool gcc libX11-devel xorg-x11-server-Xwayland libXrandr-devel zenity iproute
 ```
 
 Then the same three commands as for [Debian](#debian-ubuntu-mint).
@@ -110,7 +110,7 @@ Then the same three commands as for [Debian](#debian-ubuntu-mint).
 ## Arch
 
 ```sh
-sudo pacman -S wine 7zip xdotool gcc libx11 xorg-xwayland libxrandr iproute2
+sudo pacman -S wine 7zip xdotool gcc libx11 xorg-xwayland libxrandr zenity iproute2
 ```
 
 Then the same three commands as for [Debian](#debian-ubuntu-mint).
@@ -118,8 +118,8 @@ Then the same three commands as for [Debian](#debian-ubuntu-mint).
 ## Other Linux
 
 Install Wine 10 or newer with support for 32-bit programs, and `7z` (or `bsdtar`) for the archive,
-`xdotool`, `gcc` with the headers of X11, `Xwayland`, `ip` (iproute2). Then use the same three
-commands as for [Debian](#debian-ubuntu-mint).
+`xdotool`, `gcc` with the headers of X11, `Xwayland`, `zenity`, `ip` (iproute2). Then use the same
+three commands as for [Debian](#debian-ubuntu-mint).
 
 ## Windows
 
@@ -135,9 +135,17 @@ Not tested here.
 Press Enter in the title screen, type a name, click *connect*, and press Enter again at each
 message. Arrow keys walk, Tab shows what you have. Escape or Alt + F4 leaves the game.
 
+**Full screen or a small window:** the game asks when it starts. To skip the question, right-click
+the game in the app menu, or run `flanville-2 play` or `flanville-2 window`. The game's picture has
+640x480 points, and the window shows it at twice that size; for another size, put it behind, for
+example `flanville-2 window 960x720`. The window needs a desktop with Wayland.
+
 All commands:
 
 ```
+flanville-2                  start the game; asks whether to use full screen or a window
+flanville-2 play             start it in full screen
+flanville-2 window [SIZE]    start it in a window, 1280x960 if you don't say how large
 flanville-2                  play alone, with a server of its own
 flanville-2 install [FILE]   set everything up
 flanville-2 menu             add the game to the app menu (not needed on NixOS)
@@ -161,6 +169,10 @@ the program of the server came with the game. So the script starts both in a net
 (`unshare`), in which your PC has the addresses where the game looks for the server. Nothing leaves
 your PC, and there are no other players. Some systems don't allow such networks for everybody, for
 example Ubuntu since 24.04; there, the game starts without a server.
+
+**The small window.** The game itself only knows full screen. For the window, it gets an X server of
+its own (`Xwayland`), which is that window: the game fills its screen as always, and that is just
+the window. `frame.c` gives the window the name and icon of the game, and keeps its size.
 
 **While it starts,** the game shows a small window and white areas before its picture. `cover.c`, a
 small program, keeps the screen black until the picture is there.

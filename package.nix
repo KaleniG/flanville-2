@@ -17,6 +17,7 @@
 , util-linux
 , xdotool
 , xwayland
+, zenity
 , bash
 , iproute2
   # Where the game is kept, e.g. "$HOME/Games/Flanville2".
@@ -28,7 +29,7 @@ let
   wrapperArgs = [
     "--set" "FLANVILLE2_PACKAGED" "1"
     "--prefix" "PATH" ":" (lib.makeBinPath [
-      winePackage coreutils findutils gnugrep gnused libnotify p7zip util-linux xdotool xwayland bash iproute2
+      winePackage coreutils findutils gnugrep gnused libnotify p7zip util-linux xdotool xwayland zenity bash iproute2
     ])
   ] ++ lib.optionals (gameFolder != null) [
     # Double quotes, so that $HOME in it works.
@@ -41,7 +42,7 @@ stdenv.mkDerivation {
 
   src = lib.fileset.toSource {
     root = ./.;
-    fileset = lib.fileset.unions [ ./flanville-2 ./icon.png ./cover.c ];
+    fileset = lib.fileset.unions [ ./flanville-2 ./icon.png ./frame.c ./cover.c ];
   };
 
   nativeBuildInputs = [ makeWrapper copyDesktopItems ];
@@ -49,6 +50,7 @@ stdenv.mkDerivation {
   dontConfigure = true;
   buildPhase = ''
     runHook preBuild
+    $CC -O2 -Wall -Wextra -shared -fPIC -o frame.so frame.c -ldl
     $CC -O2 -Wall -Wextra -o cover cover.c -lX11 -lXrandr
     runHook postBuild
   '';
@@ -58,10 +60,12 @@ stdenv.mkDerivation {
       name = "flanville-2";
       desktopName = "Flannville 2";
       comment = "The flan on an island, alone with a server of their own";
-      exec = "flanville-2";
+      exec = "flanville-2 choose";
       icon = "flanville-2";
       categories = [ "Game" ];
       startupWMClass = "fv2.exe";
+      actions.full = { name = "Play in Full Screen"; exec = "flanville-2 play"; };
+      actions.window = { name = "Play in a Small Window"; exec = "flanville-2 window"; };
     })
   ];
 
@@ -69,12 +73,13 @@ stdenv.mkDerivation {
     runHook preInstall
     install -Dm755 flanville-2 $out/bin/flanville-2
     install -Dm644 icon.png $out/share/icons/hicolor/256x256/apps/flanville-2.png
+    install -Dm755 frame.so $out/libexec/flanville-2/frame.so
     install -Dm755 cover $out/libexec/flanville-2/cover
     runHook postInstall
   '';
 
   postFixup = ''
-    wrapProgram $out/bin/flanville-2 ${lib.escapeShellArgs wrapperArgs} --set FLANVILLE2_COVER $out/libexec/flanville-2/cover
+    wrapProgram $out/bin/flanville-2 ${lib.escapeShellArgs wrapperArgs} --set FLANVILLE2_FRAME $out/libexec/flanville-2/frame.so --set FLANVILLE2_COVER $out/libexec/flanville-2/cover
   '';
 
   meta = {
