@@ -129,10 +129,13 @@ wine_settings() {
   local file="$data/settings.reg" wanted
   # With EmulateModeset, Wine enlarges the picture of games that want a small screen, instead
   # of changing the resolution of the real one (Wine 10 and newer).
+  # Without GrabPointer, the mouse stays free. Otherwise, Wine keeps it inside the game's picture, and
+  # in the small window, the button that closes it is out of reach.
   wanted='REGEDIT4
 
 [HKEY_CURRENT_USER\Software\Wine\X11 Driver]
 "EmulateModeset"="Y"
+"GrabPointer"="N"
 
 [HKEY_CURRENT_USER\Software\Wine\WineDbg]
 "ShowCrashDialog"=dword:00000000'
