@@ -18,6 +18,8 @@
 , xdotool
 , xwayland
 , zenity
+, fluidsynth
+, soundfont-generaluser-gs
 , bash
 , iproute2
   # Where the game is kept, e.g. "$HOME/Games/Flanville2".
@@ -29,7 +31,7 @@ let
   wrapperArgs = [
     "--set" "FLANVILLE2_PACKAGED" "1"
     "--prefix" "PATH" ":" (lib.makeBinPath [
-      winePackage coreutils findutils gnugrep gnused libnotify p7zip util-linux xdotool xwayland zenity bash iproute2
+      winePackage coreutils findutils gnugrep gnused libnotify p7zip util-linux xdotool xwayland zenity bash iproute2 fluidsynth
     ])
   ] ++ lib.optionals (gameFolder != null) [
     # Double quotes, so that $HOME in it works.
@@ -79,7 +81,7 @@ stdenv.mkDerivation {
   '';
 
   postFixup = ''
-    wrapProgram $out/bin/flanville-2 ${lib.escapeShellArgs wrapperArgs} --set FLANVILLE2_FRAME $out/libexec/flanville-2/frame.so --set FLANVILLE2_COVER $out/libexec/flanville-2/cover
+    wrapProgram $out/bin/flanville-2 ${lib.escapeShellArgs wrapperArgs} --set FLANVILLE2_FRAME $out/libexec/flanville-2/frame.so --set FLANVILLE2_COVER $out/libexec/flanville-2/cover --set FLANVILLE2_SOUNDFONT ${soundfont-generaluser-gs}/share/soundfonts/GeneralUser-GS.sf2
   '';
 
   meta = {
